@@ -1,0 +1,88 @@
+import warnings
+warnings.filterwarnings('ignore')
+
+import numpy as np
+import pandas as pd
+
+import matplotlib
+matplotlib.use('Agg')  # ensuring the backend is compatible if running outside interactive environments
+import matplotlib.pyplot as plt
+plt.switch_backend('Agg')  # if only plt is imported, we ensure Agr backend
+
+# %matplotlib inline  
+
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, roc_curve, auc
+
+sns.set(style="whitegrid")
+file_path = 'student_lifestyle_100k.csv'
+
+try:
+    df = pd.read_csv(file_path, encoding='ascii', delimiter=',')
+    print('Data loaded successfully.')
+except Exception as e:
+    print(f'Error loading data: {e}')
+
+# Quick look at the dataframe
+print('DataFrame shape:', df.shape)
+df.head()
+# Data Exploration
+print('Columns in the dataset:', df.columns.tolist())
+
+# Basic info
+df.info()
+
+# Summary statistics
+df.describe()
+
+# Check for missing values
+missing_values = df.isnull().sum()
+print('Missing values in each column:')
+print(missing_values)
+# Histograms for numeric columns
+numeric_columns = df.select_dtypes(include=[np.number]).columns.tolist()
+print('Numeric Columns:', numeric_columns)
+
+for col in numeric_columns:
+    plt.figure(figsize=(6, 4))
+    sns.histplot(df[col], kde=True, bins=30)
+    plt.title(f'Histogram of {col}')
+    plt.xlabel(col)
+    plt.ylabel('Frequency')
+    plt.show()
+
+# Count plot for categorical columns
+categorical_columns = ['Gender', 'Department']
+for col in categorical_columns:
+    plt.figure(figsize=(6, 4))
+    sns.countplot(x=col, data=df)
+    plt.title(f'Count Plot of {col}')
+    plt.xlabel(col)
+    plt.ylabel('Count')
+    plt.show()
+
+# Correlation Heatmap if there are at least 4 numeric columns
+numeric_df = df.select_dtypes(include=[np.number])
+if len(numeric_df.columns) >= 4:
+    plt.figure(figsize=(8, 6))
+    corr = numeric_df.corr()
+    sns.heatmap(corr, annot=True, fmt='.2f', cmap='coolwarm')
+    plt.title('Correlation Heatmap of Numeric Features')
+    plt.show()
+
+# Pair Plot among statistical columns
+if len(numeric_df.columns) >= 2:
+    sns.pairplot(numeric_df)
+    plt.suptitle('Pair Plot of Numeric Features', y=1.02)
+    plt.show()
+
+# Box Plot for CGPA vs Depression to check for distribution differences
+plt.figure(figsize=(6, 4))
+sns.boxplot(x='Depression', y='GPA' if 'GPA' in df.columns else 'CGPA', data=df)
+plt.title('Box Plot of GPA by Depression Status')
+plt.xlabel('Depression')
+plt.ylabel('GPA')
+plt.show()

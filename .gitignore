@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.env
+.vscode/
+.idea/
+*.joblib
+*.csv
+# student_lifestyle_100k.csv # Keeping it for now as user might want it on GitHub
