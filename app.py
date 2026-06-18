@@ -63,7 +63,9 @@ try:
             st.plotly_chart(px.pie(df, names='Gender', title='Gender Distribution'), use_container_width=True)
         with c2:
             st.plotly_chart(px.histogram(df, x='Age', title='Age Distribution'), use_container_width=True)
-        st.plotly_chart(px.bar(df['Department'].value_counts().reset_index(), x='index', y='Department', title='By Department'), use_container_width=True)
+        dept_counts = df['Department'].value_counts().reset_index()
+        dept_counts.columns = ['Department', 'Count']
+        st.plotly_chart(px.bar(dept_counts, x='Department', y='Count', title='By Department'), use_container_width=True)
 
     with tab2:
         c1, c2 = st.columns(2)
